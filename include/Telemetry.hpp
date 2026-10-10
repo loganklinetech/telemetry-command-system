@@ -8,7 +8,7 @@
 
 struct Telemetry {
     std::uint32_t sequence_number{0};
-    std::uint64_t timestamp{0};
+    double timestamp{0};
     double altitude{0.0};
     double speed{0.0};
     double battery{0.0};

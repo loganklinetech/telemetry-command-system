@@ -12,6 +12,8 @@ void TestBatteryLimits();
 void TestInvalidInput();
 void TestInfinityInput();
 void TestNanInput();
+void TestFractionalTimestamps();
+void TestTimestampWithoutUpdate();
 
 int main() {
     TestInitialState();
@@ -21,6 +23,8 @@ int main() {
     TestInvalidInput();
     TestInfinityInput();
     TestNanInput();
+    TestFractionalTimestamps();
+    TestTimestampWithoutUpdate();
     return 0;
 }
 
@@ -100,4 +104,29 @@ void TestNanInput() {
     }
     assert(exception_thrown);
     std::cout << "PASSED - nan input test" << '\n';
+}
+
+void TestFractionalTimestamps() {
+    VehicleSimulator vehicle;
+    vehicle.Update(0.5);
+    Telemetry testingMeasurement1 = vehicle.GenerateTelemetry();
+    vehicle.Update(0.5);
+    Telemetry testingMeasurement2 = vehicle.GenerateTelemetry();
+    assert(std::abs(testingMeasurement1.timestamp - 0.5) < 1e-6);
+    assert(std::abs(testingMeasurement2.timestamp - 1.0) < 1e-6);
+    assert(testingMeasurement1.sequence_number == 1);
+    assert(testingMeasurement2.sequence_number == 2);
+    std::cout << "PASSED - fractional timestamp test" << '\n';
+}
+
+void TestTimestampWithoutUpdate() {
+    VehicleSimulator vehicle;
+    vehicle.Update(3.0);
+    Telemetry testingMeasurement1 = vehicle.GenerateTelemetry();
+    Telemetry testingMeasurement2 = vehicle.GenerateTelemetry();
+    assert(std::abs(testingMeasurement1.timestamp - 3.0) < 1e-6);
+    assert(std::abs(testingMeasurement2.timestamp - 3.0) < 1e-6);
+    assert(testingMeasurement1.sequence_number == 1);
+    assert(testingMeasurement2.sequence_number == 2);
+    std::cout << "PASSED - update timestamp test" << '\n';
 }

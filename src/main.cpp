@@ -2,17 +2,24 @@
 #include "Telemetry.hpp"
 #include "VehicleSimulator.hpp"
 
+void SimulateTelemetryGeneration(int iterations, double delta_time);
+void PrintTelemetry(const Telemetry& measurement);
+
 int main() {
+    SimulateTelemetryGeneration(10,0.5);
+    return 0;
+}
 
+void SimulateTelemetryGeneration(int iterations, double delta_time) {
+    VehicleSimulator vehicle;
+    for (int i = 0; i < iterations; ++i) {
+        vehicle.Update(delta_time);
+        Telemetry measurement = vehicle.GenerateTelemetry();
+        PrintTelemetry(measurement);
+    }
+}
 
-    Telemetry measurement;
-    measurement.sequence_number = 1;
-    measurement.timestamp = 1000;
-    measurement.altitude = 125.4;
-    measurement.speed = 14.2;
-    measurement.battery = 98.5;
-    measurement.temperature = 32.1;
-
+void PrintTelemetry(const Telemetry& measurement) {
     std::cout << "Vehicle Telemetry" << '\n';
     std::cout << "-----------------" << '\n';
     std::cout << "Sequence Number: " << measurement.sequence_number << '\n';
@@ -21,20 +28,4 @@ int main() {
     std::cout << "Speed: " << measurement.speed << " m/s" << '\n';
     std::cout << "Battery: " << measurement.battery << " %" << '\n';
     std::cout << "Temperature: " << measurement.temperature << " C" << '\n';
-
-    VehicleSimulator vehicle;
-    vehicle.Update(3.0);
-    Telemetry measurement2 = vehicle.GenerateTelemetry();
-
-    std::cout << "Vehicle Telemetry" << '\n';
-    std::cout << "-----------------" << '\n';
-    std::cout << "Sequence Number: " << measurement2.sequence_number << '\n';
-    std::cout << "Timestamp: " << measurement2.timestamp << '\n';
-    std::cout << "Altitude: " << measurement2.altitude << " m"<< '\n';
-    std::cout << "Speed: " << measurement2.speed << " m/s" << '\n';
-    std::cout << "Battery: " << measurement2.battery << " %" << '\n';
-    std::cout << "Temperature: " << measurement2.temperature << " C" << '\n';
-
-
-    return 0;
 }

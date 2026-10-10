@@ -14,7 +14,7 @@ class VehicleSimulator {
         Telemetry GenerateTelemetry();
     private:
         std::uint32_t sequence_number_{0};
-        std::uint64_t timestamp_{0};
+        double timestamp_{0};
         double altitude_{0.0};
         double speed_{0.0};
         double battery_{100.0};
