@@ -8,6 +8,8 @@ add_executable(telemetry_command_system
         src/VehicleSimulator.cpp
         include/Telemetry.hpp
         include/VehicleSimulator.hpp
+        src/TelemetrySerializer.cpp
+        include/TelemetrySerializer.hpp
 )
 
 target_include_directories(telemetry_command_system
@@ -18,6 +20,8 @@ target_include_directories(telemetry_command_system
 add_executable( vehicle_simulator_tests
         tests/VehicleSimulatorTests.cpp
         src/VehicleSimulator.cpp
+        src/TelemetrySerializer.cpp
+        include/TelemetrySerializer.hpp
 )
 
 target_include_directories(vehicle_simulator_tests

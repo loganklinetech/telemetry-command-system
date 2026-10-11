@@ -6,7 +6,7 @@ void SimulateTelemetryGeneration(int iterations, double delta_time);
 void PrintTelemetry(const Telemetry& measurement);
 
 int main() {
-    SimulateTelemetryGeneration(10,0.5);
+    // SimulateTelemetryGeneration(10,0.5);
     return 0;
 }
 
