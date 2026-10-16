@@ -12,7 +12,7 @@
 class TelemetrySerializer {
     public:
         static std::array<std::uint8_t, 44> Serialize(const Telemetry& telemetry);
-        // static Telemetry Deserializer(const std::array<std::uint8_t, 44>& data);
+        static Telemetry Deserialize(const std::array<std::uint8_t, 44>& data);
 };
 
 
