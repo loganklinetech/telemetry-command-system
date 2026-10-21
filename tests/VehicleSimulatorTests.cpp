@@ -1,132 +1,92 @@
 #include "VehicleSimulator.hpp"
-#include <cassert>
-#include <iostream>
-#include <cmath>
 #include <limits>
 #include <stdexcept>
+#include <gtest/gtest.h>
 
-void TestInitialState();
-void TestUpdate();
-void TestSequenceNumbers();
-void TestBatteryLimits();
-void TestInvalidInput();
-void TestInfinityInput();
-void TestNanInput();
-void TestFractionalTimestamps();
-void TestTimestampWithoutUpdate();
 
-int main() {
-    TestInitialState();
-    TestUpdate();
-    TestSequenceNumbers();
-    TestBatteryLimits();
-    TestInvalidInput();
-    TestInfinityInput();
-    TestNanInput();
-    TestFractionalTimestamps();
-    TestTimestampWithoutUpdate();
-    return 0;
-}
-
-void TestInitialState() {
+TEST(VehicleSimulatorTest, InitialState) {
     VehicleSimulator vehicle;
     Telemetry testingMeasurement = vehicle.GenerateTelemetry();
-    assert(testingMeasurement.battery == 100.0);
-    assert(testingMeasurement.speed == 0.0);
-    assert(testingMeasurement.altitude == 0.0);
-    assert(testingMeasurement.temperature == 0.0);
-    assert(testingMeasurement.sequence_number == 1);
-    std::cout << "PASSED - initial state test" << '\n';
+
+    EXPECT_EQ(testingMeasurement.sequence_number, 1);
+    EXPECT_EQ(testingMeasurement.timestamp, 0.0);
+    EXPECT_EQ(testingMeasurement.altitude, 0.0);
+    EXPECT_EQ(testingMeasurement.speed, 0.0);
+    EXPECT_EQ(testingMeasurement.battery, 100.0);
+    EXPECT_EQ(testingMeasurement.temperature, 0.0);
 }
 
-void TestUpdate() {
+TEST(VehicleSimulatorTest, Update) {
     VehicleSimulator vehicle;
     vehicle.Update(3.0);
     Telemetry testingMeasurement = vehicle.GenerateTelemetry();
-    assert(std::abs(testingMeasurement.altitude - 6.0) < 1e-6);
-    assert(std::abs(testingMeasurement.speed - 1.5) < 1e-6);
-    assert(std::abs(testingMeasurement.battery - 99.7) < 1e-6);
-    assert(std::abs(testingMeasurement.temperature - 0.15) < 1e-6);
-    assert(testingMeasurement.sequence_number == 1);
-    std::cout << "PASSED - update test" << '\n';
+
+    EXPECT_EQ(testingMeasurement.sequence_number, 1);
+    EXPECT_NEAR(testingMeasurement.timestamp, 3.0, 1e-6);
+    EXPECT_NEAR(testingMeasurement.altitude, 6.0, 1e-6);
+    EXPECT_NEAR(testingMeasurement.speed, 1.5, 1e-6);
+    EXPECT_NEAR(testingMeasurement.battery, 99.7, 1e-6);
+    EXPECT_NEAR(testingMeasurement.temperature, 0.15, 1e-6);
 }
 
-void TestSequenceNumbers() {
+TEST(VehicleSimulatorTest, SequenceNumbers) {
     VehicleSimulator vehicle;
     Telemetry testingMeasurement1 = vehicle.GenerateTelemetry();
     Telemetry testingMeasurement2 = vehicle.GenerateTelemetry();
     Telemetry testingMeasurement3 = vehicle.GenerateTelemetry();
-    assert(testingMeasurement1.sequence_number == 1);
-    assert(testingMeasurement2.sequence_number == 2);
-    assert(testingMeasurement3.sequence_number == 3);
-    std::cout << "PASSED - sequence number test" << '\n';
+
+    EXPECT_EQ(testingMeasurement1.sequence_number, 1);
+    EXPECT_EQ(testingMeasurement2.sequence_number, 2);
+    EXPECT_EQ(testingMeasurement3.sequence_number, 3);
 }
 
-void TestBatteryLimits() {
+TEST(VehicleSimulatorTest, BatteryLimits) {
     VehicleSimulator vehicle;
     vehicle.Update(1500.0);
     Telemetry testingMeasurement = vehicle.GenerateTelemetry();
-    assert(testingMeasurement.battery == 0.0);
-    std::cout << "PASSED - battery limits test" << '\n';
+
+    EXPECT_EQ(testingMeasurement.battery, 0.0);
 }
 
-void TestInvalidInput() {
+TEST(VehicleSimulatorTest, InvalidInput) {
     VehicleSimulator vehicle;
-    bool exception_thrown = false;
-    try {
-        vehicle.Update(-1.0);
-    } catch(const std::invalid_argument&) {
-        exception_thrown = true;
-    }
-    assert(exception_thrown);
-    std::cout << "PASSED - invalid input test" << '\n';
+
+    EXPECT_THROW(vehicle.Update(-1.0), std::invalid_argument);
 }
 
-void TestInfinityInput() {
+TEST(VehicleSimulatorTest, InfinityInput) {
     VehicleSimulator vehicle;
-    bool exception_thrown = false;
-    try {
-        vehicle.Update(std::numeric_limits<double>::infinity());
-    } catch(const std::invalid_argument&) {
-        exception_thrown = true;
-    }
-    assert(exception_thrown);
-    std::cout << "PASSED - infinity input test" << '\n';
+
+    EXPECT_THROW(vehicle.Update(std::numeric_limits<double>::infinity()), std::invalid_argument);
 }
 
-void TestNanInput() {
+TEST(VehicleSimulatorTest, NanInput) {
     VehicleSimulator vehicle;
-    bool exception_thrown = false;
-    try {
-        vehicle.Update(std::numeric_limits<double>::quiet_NaN());
-    } catch(const std::invalid_argument&) {
-        exception_thrown = true;
-    }
-    assert(exception_thrown);
-    std::cout << "PASSED - nan input test" << '\n';
+
+    EXPECT_THROW(vehicle.Update(std::numeric_limits<double>::quiet_NaN()), std::invalid_argument);
 }
 
-void TestFractionalTimestamps() {
+TEST(VehicleSimulatorTest, FractionalTimestamps) {
     VehicleSimulator vehicle;
     vehicle.Update(0.5);
     Telemetry testingMeasurement1 = vehicle.GenerateTelemetry();
     vehicle.Update(0.5);
     Telemetry testingMeasurement2 = vehicle.GenerateTelemetry();
-    assert(std::abs(testingMeasurement1.timestamp - 0.5) < 1e-6);
-    assert(std::abs(testingMeasurement2.timestamp - 1.0) < 1e-6);
-    assert(testingMeasurement1.sequence_number == 1);
-    assert(testingMeasurement2.sequence_number == 2);
-    std::cout << "PASSED - fractional timestamp test" << '\n';
+
+    EXPECT_EQ(testingMeasurement1.sequence_number, 1);
+    EXPECT_EQ(testingMeasurement2.sequence_number, 2);
+    EXPECT_NEAR(testingMeasurement1.timestamp, 0.5, 1e-6);
+    EXPECT_NEAR(testingMeasurement2.timestamp, 1.0, 1e-6);
 }
 
-void TestTimestampWithoutUpdate() {
+TEST(VehicleSimulatorTest, TimestampWithoutUpdate) {
     VehicleSimulator vehicle;
     vehicle.Update(3.0);
     Telemetry testingMeasurement1 = vehicle.GenerateTelemetry();
     Telemetry testingMeasurement2 = vehicle.GenerateTelemetry();
-    assert(std::abs(testingMeasurement1.timestamp - 3.0) < 1e-6);
-    assert(std::abs(testingMeasurement2.timestamp - 3.0) < 1e-6);
-    assert(testingMeasurement1.sequence_number == 1);
-    assert(testingMeasurement2.sequence_number == 2);
-    std::cout << "PASSED - update timestamp test" << '\n';
+
+    EXPECT_EQ(testingMeasurement1.sequence_number, 1);
+    EXPECT_EQ(testingMeasurement2.sequence_number, 2);
+    EXPECT_NEAR(testingMeasurement1.timestamp, 3.0, 1e-6);
+    EXPECT_NEAR(testingMeasurement2.timestamp, 3.0, 1e-6);
 }
