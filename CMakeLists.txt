@@ -77,6 +77,7 @@ add_executable(telemetry_command_system
         include/Telemetry.hpp
         include/VehicleSimulator.hpp
         include/TelemetrySerializer.hpp
+        src/SocketHandle.cpp
 )
 
 target_include_directories(telemetry_command_system
@@ -90,6 +91,8 @@ add_executable(vehicle_simulator_tests
         tests/TelemetrySerializerTests.cpp
         src/VehicleSimulator.cpp
         src/TelemetrySerializer.cpp
+        src/SocketHandle.cpp
+        tests/SocketHandleTests.cpp
 )
 
 target_include_directories(vehicle_simulator_tests
@@ -109,4 +112,16 @@ enable_testing()
 add_test(
         NAME VehicleSimulatorTests
         COMMAND vehicle_simulator_tests
+)
+
+# Ground station executable
+add_executable(ground_station
+        src/GroundStationMain.cpp
+        src/GroundStationServer.cpp
+        src/SocketHandle.cpp
+)
+
+target_include_directories(ground_station
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
