@@ -78,6 +78,8 @@ add_executable(telemetry_command_system
         include/VehicleSimulator.hpp
         include/TelemetrySerializer.hpp
         src/SocketHandle.cpp
+        src/VehicleClient.cpp
+        src/VehicleClient.hpp
 )
 
 target_include_directories(telemetry_command_system

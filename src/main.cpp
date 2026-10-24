@@ -2,6 +2,7 @@
 #include "Telemetry.hpp"
 #include "TelemetrySerializer.hpp"
 #include "VehicleSimulator.hpp"
+#include "VehicleClient.hpp"
 
 void SimulateTelemetryGeneration(int iterations, double delta_time);
 void PrintTelemetry(const Telemetry& measurement);
@@ -9,17 +10,24 @@ void PrintTelemetry(const Telemetry& measurement);
 int main() {
     // SimulateTelemetryGeneration(10,0.5);
 
-    Telemetry telemetry{};
-    telemetry.sequence_number = 90;
-    telemetry.altitude = 901;
+    // Telemetry telemetry{};
+    // telemetry.sequence_number = 90;
+    // telemetry.altitude = 901;
+    //
+    // auto bytesArray = TelemetrySerializer::Serialize(telemetry);
+    // auto restored = TelemetrySerializer::Deserialize(bytesArray);
+    //
+    // std::cout << "Original:" << telemetry.altitude << std::endl;
+    // std::cout << "Restored:" << restored.altitude << std::endl;
 
-    auto bytesArray = TelemetrySerializer::Serialize(telemetry);
-    auto restored = TelemetrySerializer::Deserialize(bytesArray);
 
-    std::cout << "Original:" << telemetry.altitude << std::endl;
-    std::cout << "Restored:" << restored.altitude << std::endl;
-
-
+    VehicleClient vehicle;
+    // bool test = vehicle.Connect();
+    // std::cout << "CONNECTION: " << test << std::endl;
+    if (vehicle.Connect()) {
+        std::cout << "Connected to ground station!!!" << std::endl;
+        std::cin.get();
+    }
     return 0;
 }
 

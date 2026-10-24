@@ -18,6 +18,7 @@ int main() {
 
         if (socketHandle.IsValid()) {
             std::cout << "GroundStation accepted." << std::endl;
+            std::cin.get();
         }
 
 
