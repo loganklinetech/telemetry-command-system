@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <arpa/inet.h>
 #include <sys/socket.h>
+#include <TelemetrySerializer.hpp>
 
 VehicleClient::VehicleClient() = default;
 
@@ -35,4 +36,26 @@ bool VehicleClient::Connect() {
     socket_ = std::move(local_socket);
     return true;
 
+}
+
+bool VehicleClient::SendTelemetry(const Telemetry &telemetry) {
+    if (!socket_.IsValid()) {
+        return false;
+    }
+
+    std::array<std::uint8_t, 44> bytes = TelemetrySerializer::Serialize(telemetry);
+
+    std::size_t total_sent = 0;
+
+    while (total_sent < bytes.size()) {
+
+        ssize_t results = send(socket_.Get(), bytes.data() + total_sent, bytes.size() - total_sent, 0);
+
+        if (results <= 0) {
+            return false;
+        }
+        total_sent += static_cast<std::size_t>(results);
+    }
+
+    return true;
 }

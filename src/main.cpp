@@ -24,10 +24,31 @@ int main() {
     VehicleClient vehicle;
     // bool test = vehicle.Connect();
     // std::cout << "CONNECTION: " << test << std::endl;
-    if (vehicle.Connect()) {
-        std::cout << "Connected to ground station!!!" << std::endl;
-        std::cin.get();
+    // if (vehicle.Connect()) {
+    //     std::cout << "Connected to ground station!!!" << std::endl;
+    //     std::cin.get();
+    // }
+
+    if (!vehicle.Connect()) {
+        std::cout << "Failed to connect to the ground station!." << "\n";
+        return 1;
     }
+
+    std::cout << "Connected to the ground station!" << '\n';
+
+
+
+    VehicleSimulator vehicleSimulator;
+    Telemetry telemetry = vehicleSimulator.GenerateTelemetry();
+    bool telemetrySend = vehicle.SendTelemetry(telemetry);
+    if (telemetrySend) {
+        std::cout << "Telemetry Sent!!!" << '\n';
+    } else {
+        std::cout << "Telemetry NOT Sent!!!" << '\n';
+    }
+
+
+
     return 0;
 }
 

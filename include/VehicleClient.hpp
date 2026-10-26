@@ -4,17 +4,14 @@
 
 #pragma once
 
-#ifndef TELEMETRY_COMMAND_SYSTEM_VEHICLECLIENT_HPP
-#define TELEMETRY_COMMAND_SYSTEM_VEHICLECLIENT_HPP
-
-#endif //TELEMETRY_COMMAND_SYSTEM_VEHICLECLIENT_HPP
-
 #include   <SocketHandle.hpp>
+#include <Telemetry.hpp>
 
 class VehicleClient {
     public:
         VehicleClient();
         bool Connect();
+        bool SendTelemetry(const Telemetry& telemetry);
     private:
         SocketHandle socket_;
 };
