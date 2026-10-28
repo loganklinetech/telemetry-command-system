@@ -80,6 +80,9 @@ add_executable(telemetry_command_system
         src/SocketHandle.cpp
         src/VehicleClient.cpp
         include/VehicleClient.hpp
+        include/Command.hpp
+        src/CommandSerializer.cpp
+        src/CommandSerializer.hpp
 )
 
 target_include_directories(telemetry_command_system
@@ -122,6 +125,9 @@ add_executable(ground_station
         src/GroundStationServer.cpp
         src/SocketHandle.cpp
         src/TelemetrySerializer.cpp
+        include/Command.hpp
+        src/CommandSerializer.cpp
+        src/CommandSerializer.hpp
 )
 
 target_include_directories(ground_station
