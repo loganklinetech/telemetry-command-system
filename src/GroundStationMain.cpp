@@ -23,45 +23,48 @@ int main() {
 
         if (socketHandle.IsValid()) {
             std::cout << "GroundStation accepted." << std::endl;
+            while (true) {
+                std::array<std::uint8_t, 44> buffer{};
 
-            std::array<std::uint8_t, 44> buffer{};
+                size_t bytesReceived = 0;
 
-            size_t bytesReceived = 0;
-
-            while (bytesReceived < buffer.size()) {
+                while (bytesReceived < buffer.size()) {
 
 
-                ssize_t bytesRead = recv(socketHandle.Get(), buffer.data() + bytesReceived, buffer.size() - bytesReceived, 0);
+                    ssize_t bytesRead = recv(socketHandle.Get(), buffer.data() + bytesReceived, buffer.size() - bytesReceived, 0);
 
-                if (bytesRead > 0) {
-                    bytesReceived += bytesRead;
-                } else if (bytesRead == 0) {
-                    std::cout << "Connection closed." << std::endl;
-                    break;
-                } else {
-                    std::cerr << "Error reading from socket." << std::endl;
+                    if (bytesRead > 0) {
+                        bytesReceived += bytesRead;
+                    } else if (bytesRead == 0) {
+                        std::cout << "Connection closed." << std::endl;
+                        break;
+                    } else {
+                        std::cerr << "Error reading from socket." << std::endl;
+                        break;
+                    }
+
+                }
+
+                if (bytesReceived < buffer.size()) {
                     break;
                 }
 
+                if (bytesReceived == buffer.size()) {
+                    Telemetry telemetry = TelemetrySerializer::Deserialize(buffer);
+                    std::cout << "Vehicle Telemetry" << '\n';
+                    std::cout << "-----------------" << '\n';
+                    std::cout << "Sequence Number: " << telemetry.sequence_number << '\n';
+                    std::cout << "Timestamp: " << telemetry.timestamp << '\n';
+                    std::cout << "Altitude: " << telemetry.altitude << " m"<< '\n';
+                    std::cout << "Speed: " << telemetry.speed << " m/s" << '\n';
+                    std::cout << "Battery: " << telemetry.battery << " %" << '\n';
+                    std::cout << "Temperature: " << telemetry.temperature << " C" << '\n';
+                }
+
+
+                // std::cin.get();
             }
-
-            if (bytesReceived == buffer.size()) {
-                Telemetry telemetry = TelemetrySerializer::Deserialize(buffer);
-                std::cout << "Vehicle Telemetry" << '\n';
-                std::cout << "-----------------" << '\n';
-                std::cout << "Sequence Number: " << telemetry.sequence_number << '\n';
-                std::cout << "Timestamp: " << telemetry.timestamp << '\n';
-                std::cout << "Altitude: " << telemetry.altitude << " m"<< '\n';
-                std::cout << "Speed: " << telemetry.speed << " m/s" << '\n';
-                std::cout << "Battery: " << telemetry.battery << " %" << '\n';
-                std::cout << "Temperature: " << telemetry.temperature << " C" << '\n';
-            }
-
-
-            std::cin.get();
         }
-
-
     } else {
         std::cerr << "GroundStation failed." << std::endl;
     }
