@@ -5,9 +5,13 @@
 #include "VehicleClient.hpp"
 
 #include <algorithm>
+#include <iostream>
+#include <ostream>
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <TelemetrySerializer.hpp>
+#include <cerrno>
+#include "CommandSerializer.hpp"
 
 VehicleClient::VehicleClient() = default;
 
@@ -59,4 +63,36 @@ bool VehicleClient::SendTelemetry(const Telemetry &telemetry) {
     }
 
     return true;
+}
+
+std::optional<Command> VehicleClient::ReceiveCommand() {
+
+    if (!socket_.IsValid()) {
+        return std::nullopt;
+    }
+
+
+        std::array<uint8_t, 8> buffer{};
+
+        size_t bytesReceived = 0;
+        while (bytesReceived < buffer.size()) {
+            ssize_t bytesRead = recv(socket_.Get(), buffer.data() + bytesReceived, buffer.size() - bytesReceived, 0);
+
+            if (bytesRead > 0) {
+                bytesReceived += static_cast<std::size_t>(bytesRead);
+            } else if (bytesRead == 0) {
+                return std::nullopt;
+            } else {
+                if (errno == EINTR) {
+                    continue;
+                }
+
+                return std::nullopt;
+            }
+        }
+
+        Command command = CommandSerializer::Deserialize(buffer);
+        return command;
+
+
 }
