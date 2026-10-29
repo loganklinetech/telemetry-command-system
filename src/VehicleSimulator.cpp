@@ -32,3 +32,31 @@ Telemetry VehicleSimulator::GenerateTelemetry() {
     telemetry.temperature = temperature_;
     return telemetry;
 }
+
+void VehicleSimulator::ProcessCommand(const Command& command) {
+    switch (command.type) {
+        case CommandType::START:
+            state_ = VehicleState::RUNNING;
+            break;
+        case CommandType::STOP:
+            state_ = VehicleState::STOPPED;
+            break;
+        case CommandType::RESET:
+            Reset();
+            break;
+    }
+}
+
+bool VehicleSimulator::isRunning() const{
+    return state_ == VehicleState::RUNNING;
+}
+
+void VehicleSimulator::Reset() {
+    sequence_number_ = 0;
+    timestamp_ = 0.0;
+    altitude_ = 0.0;
+    speed_ = 0.0;
+    battery_ = 100.0;
+    temperature_ = 0.0;
+    state_ = VehicleState::STOPPED;
+}

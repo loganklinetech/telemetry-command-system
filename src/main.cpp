@@ -10,18 +10,21 @@ void SimulateTelemetryGeneration(int iterations, double delta_time);
 void PrintTelemetry(const Telemetry& measurement);
 
 int main() {
-
     VehicleClient vehicle;
     VehicleSimulator vehicleSimulator;
-    std::cout << "Attempting vehicel connection..." << std::endl;
+    std::cout << "Attempting vehicle connection..." << std::endl;
     if (vehicle.Connect()) {
-
         std::optional<Command> command = vehicle.ReceiveCommand();
+
+
 
         if (!command.has_value()) {
             std::cerr << "Failed to receive command" << std::endl;
             return 1;
         }
+
+        vehicleSimulator.ProcessCommand(*command);
+
 
         std::cout << "Received command:" << std::endl;
         std::cout << "Sequence Number:" << command-> sequence_number << std::endl;
@@ -38,20 +41,24 @@ int main() {
                 break;
         }
 
+    if (vehicleSimulator.isRunning()) {
         for (int i = 0; i < 5; i++) {
-
             vehicleSimulator.Update(5);
+
             Telemetry telemetry = vehicleSimulator.GenerateTelemetry();
+
             if (!vehicle.SendTelemetry(telemetry)) {
-                std::cout << "SENDING FAILED!!!" << '\n';
+                std::cerr << "Failed to send telemetry" << std::endl;
                 return 1;
             }
         }
     } else {
-        std::cerr << "Vehilcle connedction failed" << std::endl;
+            std::cout << "Vehicle is stopped. no telemtery transmitted." << std::endl;
+        }
+    } else {
+        std::cerr << "Vehicle connection failed." << std::endl;
         return 1;
     }
-
 
 
 

@@ -2,6 +2,7 @@
 #include <limits>
 #include <stdexcept>
 #include <gtest/gtest.h>
+#include "Command.hpp"
 
 
 TEST(VehicleSimulatorTest, InitialState) {
@@ -89,4 +90,62 @@ TEST(VehicleSimulatorTest, TimestampWithoutUpdate) {
     EXPECT_EQ(testingMeasurement2.sequence_number, 2);
     EXPECT_NEAR(testingMeasurement1.timestamp, 3.0, 1e-6);
     EXPECT_NEAR(testingMeasurement2.timestamp, 3.0, 1e-6);
+}
+
+TEST(VehicleSimulatorTest, InitialStateStopped) {
+    VehicleSimulator simulator;
+
+    EXPECT_FALSE(simulator.isRunning());
+}
+
+TEST(VehicleSimulatorTest, StartCommand) {
+    VehicleSimulator simulator;
+    Command command{1, CommandType::START};
+
+    simulator.ProcessCommand(command);
+
+    EXPECT_TRUE(simulator.isRunning());
+}
+
+TEST(VehicleSimulatorTest, StopCommand) {
+    VehicleSimulator simulator;
+    simulator.ProcessCommand(Command{1, CommandType::START});
+    simulator.ProcessCommand(Command{2, CommandType::STOP});
+
+    EXPECT_FALSE(simulator.isRunning());
+}
+
+TEST(VehicleSimulatorTest, ResetCommand) {
+    VehicleSimulator simulator;
+
+    simulator.ProcessCommand(Command{1, CommandType::START});
+    simulator.Update(10.0);
+    simulator.GenerateTelemetry();
+
+    simulator.ProcessCommand(Command{2, CommandType::RESET});
+
+    EXPECT_FALSE(simulator.isRunning());
+
+    Telemetry telemetry = simulator.GenerateTelemetry();
+
+    EXPECT_EQ(telemetry.sequence_number, 1);
+    EXPECT_DOUBLE_EQ(telemetry.timestamp, 0.0);
+    EXPECT_DOUBLE_EQ(telemetry.altitude, 0.0);
+    EXPECT_DOUBLE_EQ(telemetry.speed, 0.0);
+    EXPECT_DOUBLE_EQ(telemetry.battery, 100.0);
+    EXPECT_DOUBLE_EQ(telemetry.temperature, 0.0);
+}
+
+TEST(VehicleSimulatorTest, RepeatedCommands) {
+    VehicleSimulator simulator;
+
+    simulator.ProcessCommand(Command{1, CommandType::START});
+    simulator.ProcessCommand(Command{2, CommandType::START});
+
+    EXPECT_TRUE(simulator.isRunning());
+
+    simulator.ProcessCommand(Command{3, CommandType::STOP});
+    simulator.ProcessCommand(Command{4, CommandType::STOP});
+
+    EXPECT_FALSE(simulator.isRunning());
 }
