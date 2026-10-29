@@ -82,7 +82,7 @@ add_executable(telemetry_command_system
         include/VehicleClient.hpp
         include/Command.hpp
         src/CommandSerializer.cpp
-        src/CommandSerializer.hpp
+        include/CommandSerializer.hpp
 )
 
 target_include_directories(telemetry_command_system
@@ -97,7 +97,9 @@ add_executable(vehicle_simulator_tests
         src/VehicleSimulator.cpp
         src/TelemetrySerializer.cpp
         src/SocketHandle.cpp
+        src/CommandSerializer.cpp
         tests/SocketHandleTests.cpp
+        tests/CommandSerializerTests.cpp
 )
 
 target_include_directories(vehicle_simulator_tests
@@ -127,7 +129,7 @@ add_executable(ground_station
         src/TelemetrySerializer.cpp
         include/Command.hpp
         src/CommandSerializer.cpp
-        src/CommandSerializer.hpp
+        include/CommandSerializer.hpp
 )
 
 target_include_directories(ground_station
