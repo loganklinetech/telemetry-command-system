@@ -8,8 +8,10 @@
 
 
 #include <GroundStationServer.hpp>
+#include <CommandSerializer.hpp>
 #include <sys/socket.h>
 #include <arpa/inet.h>
+#include <cerrno>
 
 
 GroundStationServer::GroundStationServer() = default;
@@ -56,4 +58,35 @@ SocketHandle GroundStationServer::AcceptConnection() {
         SocketHandle client_socket = SocketHandle(client_fd);
         return client_socket;
     }
+}
+
+
+bool GroundStationServer::SendCommand(int clientSocket, const Command &command) {
+
+    std::array<uint8_t, 8> commandBytes = CommandSerializer::Serialize(command);
+
+    std::size_t totalCommandSent = 0;
+
+    while (totalCommandSent < commandBytes.size()) {
+
+        ssize_t commandResults = send(clientSocket, commandBytes.data() + totalCommandSent, commandBytes.size() - totalCommandSent, 0);
+
+        if (commandResults == -1 && errno == EINTR) {
+            continue;
+        }
+
+        if (commandResults == -1) {
+            return false;
+        }
+
+        if (commandResults == 0) {
+            return false;
+        }
+
+        totalCommandSent += static_cast<std::size_t>(commandResults);
+
+    }
+
+    return true;
+
 }

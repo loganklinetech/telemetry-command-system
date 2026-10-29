@@ -9,6 +9,8 @@
 #include <sys/socket.h>
 #include "TelemetrySerializer.hpp"
 #include "Telemetry.hpp"
+#include "Command.hpp"
+#include "CommandSerializer.hpp"
 
 int main() {
 
@@ -21,7 +23,26 @@ int main() {
 
         SocketHandle socketHandle = server.AcceptConnection();
 
+
+
+
+
         if (socketHandle.IsValid()) {
+
+            Command command {};
+
+            command.sequence_number = 1;
+            command.type = CommandType::START;
+
+            bool startCommand = server.SendCommand(socketHandle.Get(), command);
+
+            if (startCommand) {
+                std::cout << "START command sent successfully." << std::endl;
+            } else {
+                std::cerr << "Failed to send START command." << std::endl;
+                return 1;
+            }
+
             std::cout << "GroundStation accepted." << std::endl;
             while (true) {
                 std::array<std::uint8_t, 44> buffer{};
@@ -62,8 +83,10 @@ int main() {
                 }
 
 
-                // std::cin.get();
             }
+        } else {
+            std::cerr << "Failed to accept vehicle connection." << std::endl;
+            return 1;
         }
     } else {
         std::cerr << "GroundStation failed." << std::endl;
