@@ -91,17 +91,32 @@ target_include_directories(telemetry_command_system
 )
 
 # Test executable
+#add_executable(vehicle_simulator_tests
+#        tests/VehicleSimulatorTests.cpp
+#        tests/TelemetrySerializerTests.cpp
+#        src/VehicleSimulator.cpp
+#        src/TelemetrySerializer.cpp
+#        src/SocketHandle.cpp
+#        src/CommandSerializer.cpp
+#        tests/SocketHandleTests.cpp
+#        tests/CommandSerializerTests.cpp
+#        tests/VehicleSimulatorTests.cpp
+#        src/VehicleClient.cpp
+#)
 add_executable(vehicle_simulator_tests
         tests/VehicleSimulatorTests.cpp
         tests/TelemetrySerializerTests.cpp
+        tests/SocketHandleTests.cpp
+        tests/CommandSerializerTests.cpp
+        tests/VehicleClientTests.cpp
+
         src/VehicleSimulator.cpp
         src/TelemetrySerializer.cpp
         src/SocketHandle.cpp
         src/CommandSerializer.cpp
-        tests/SocketHandleTests.cpp
-        tests/CommandSerializerTests.cpp
+        src/VehicleClient.cpp
+        tests/VehicleClientTests.cpp
 )
-
 target_include_directories(vehicle_simulator_tests
         PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include

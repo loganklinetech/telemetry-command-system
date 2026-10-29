@@ -4,22 +4,29 @@
 
 #pragma once
 
-#include <array>
-#include   <SocketHandle.hpp>
+
+#include <SocketHandle.hpp>
 #include <Telemetry.hpp>
+#include "Command.hpp"
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
 #include <optional>
-#include "Command.hpp"
 
-
-
-#include "Command.hpp"
 
 class VehicleClient {
     public:
         VehicleClient();
+        explicit VehicleClient(SocketHandle socket);
         bool Connect();
         bool SendTelemetry(const Telemetry& telemetry);
+
         std::optional<Command> ReceiveCommand();
+        std::optional<Command> TryReceiveCommand();
     private:
         SocketHandle socket_;
+
+        std::array<std::uint8_t, 8> commandBuffer_{};
+        std::size_t commandBytesReceived_ = 0;
 };

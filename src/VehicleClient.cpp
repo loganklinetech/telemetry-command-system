@@ -12,6 +12,9 @@
 #include <TelemetrySerializer.hpp>
 #include <cerrno>
 #include "CommandSerializer.hpp"
+#include <poll.h>
+#include <stdexcept>
+#include <utility>
 
 VehicleClient::VehicleClient() = default;
 
@@ -96,3 +99,60 @@ std::optional<Command> VehicleClient::ReceiveCommand() {
 
 
 }
+
+std::optional<Command> VehicleClient::TryReceiveCommand() {
+    if (!socket_.IsValid()) {
+        throw std::runtime_error("vehicle socket is not connected");
+    }
+
+    pollfd pfd{};
+    pfd.fd = socket_.Get();
+    pfd.events = POLLIN;
+
+    int result = poll(&pfd, 1, 0);
+
+    if (result < 0) {
+        if (errno == EINTR) {
+            return std::nullopt;
+        }
+        throw std::runtime_error("poll failed");
+    }
+
+    if (result == 0) {
+        return std::nullopt;
+    }
+
+    if (pfd.revents & (POLLERR | POLLNVAL)) {
+        throw std::runtime_error("socket error");
+    }
+
+    if (!(pfd.revents & (POLLIN | POLLHUP))) {
+        return std::nullopt;
+    }
+
+    ssize_t bytesRead = recv(socket_.Get(), commandBuffer_.data() + commandBytesReceived_, commandBuffer_.size() - commandBytesReceived_, MSG_DONTWAIT);
+
+    if (bytesRead > 0) {
+        commandBytesReceived_ += static_cast<std::size_t>(bytesRead);
+
+        if (commandBytesReceived_ == commandBuffer_.size()) {
+            Command command = CommandSerializer::Deserialize(commandBuffer_);
+
+            commandBytesReceived_ = 0;
+
+            return command;
+        }
+        return std::nullopt;
+    }
+    if (bytesRead == 0) {
+        throw std::runtime_error("Ground station disconnected");
+    }
+
+    if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) {
+        return std::nullopt;
+    }
+
+    throw std::runtime_error("Failed to receive command");
+}
+
+VehicleClient::VehicleClient(SocketHandle socket) : socket_ {std::move(socket)} {}
