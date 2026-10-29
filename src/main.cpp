@@ -11,6 +11,7 @@ int main() {
 
     VehicleClient vehicle;
     VehicleSimulator vehicleSimulator;
+    std::cout << "Attempting vehicel connection..." << std::endl;
     if (vehicle.Connect()) {
         for (int i = 0; i < 5; i++) {
             vehicleSimulator.Update(5);

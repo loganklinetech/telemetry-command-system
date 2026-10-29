@@ -63,6 +63,15 @@ SocketHandle GroundStationServer::AcceptConnection() {
 
 bool GroundStationServer::SendCommand(int clientSocket, const Command &command) {
 
+
+    int enabled = 1;
+
+    if (setsockopt(clientSocket, SOL_SOCKET, SO_NOSIGPIPE, &enabled, sizeof(enabled)) == -1) {
+        return false;
+    }
+
+
+
     std::array<uint8_t, 8> commandBytes = CommandSerializer::Serialize(command);
 
     std::size_t totalCommandSent = 0;

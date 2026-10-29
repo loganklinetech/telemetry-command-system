@@ -30,6 +30,7 @@ bool VehicleClient::Connect() {
     int connectResults = connect(fd, (struct sockaddr*)&address, sizeof(address));
 
     if (connectResults < 0) {
+        perror("vehicle connection failed");
         return false;
     }
 
