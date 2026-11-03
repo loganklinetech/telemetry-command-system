@@ -17,6 +17,7 @@ class GroundStationServer {
         bool StartListening();
         SocketHandle AcceptConnection();
         bool SendCommand(int clientSocket, const Command& command);
+        bool ReceiveAcknowledgment(int clientSocket, std::uint32_t expectedSequence);
     private:
         SocketHandle listening_socket_;
 };

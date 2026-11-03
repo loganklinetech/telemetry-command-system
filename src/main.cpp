@@ -8,6 +8,7 @@
 #include "VehicleSimulator.hpp"
 #include "VehicleClient.hpp"
 #include "Command.hpp"
+#include "Acknowledgment.hpp"
 
 void SimulateTelemetryGeneration(int iterations, double delta_time);
 void PrintTelemetry(const Telemetry& measurement);
@@ -113,6 +114,12 @@ int main() {
                         std::cout << "RESET" << std::endl;
                         break;
                 }
+
+                Acknowledgment acknowledgment;
+                acknowledgment.sequence_number = command->sequence_number;
+                acknowledgment.status = AcknowledgmentStatus::SUCCESS;
+
+                vehicle.SendAcknowledgment(acknowledgment);
             }
 
             // Generate telemetry only while running.

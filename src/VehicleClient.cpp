@@ -16,6 +16,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "AcknowledgmentSerializer.hpp"
+
 VehicleClient::VehicleClient() = default;
 
 bool VehicleClient::Connect() {
@@ -66,6 +68,28 @@ bool VehicleClient::SendTelemetry(const Telemetry &telemetry) {
     }
 
     return true;
+}
+
+void VehicleClient::SendAcknowledgment(const Acknowledgment &acknowledgment) {
+    std::array<std::uint8_t, 8> bytes = AcknowledgmentSerializer::Serialize(acknowledgment);
+
+    std::size_t bytesSent = 0;
+
+    while (bytesSent < bytes.size()) {
+        ssize_t results = send(socket_.Get(), bytes.data() + bytesSent, bytes.size() - bytesSent, 0);
+
+        if (results == 0) {
+           throw std::runtime_error("Failed to send acknowledgment");
+        } else if (results < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            throw std::runtime_error("Failed to send acknowledgment");
+        } else {
+            bytesSent += static_cast<std::size_t>(results);
+        }
+    }
+
 }
 
 std::optional<Command> VehicleClient::ReceiveCommand() {

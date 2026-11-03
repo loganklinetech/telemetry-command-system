@@ -14,6 +14,8 @@
 #include <cstdint>
 #include <optional>
 
+#include "Acknowledgment.hpp"
+
 
 class VehicleClient {
     public:
@@ -24,6 +26,9 @@ class VehicleClient {
 
         std::optional<Command> ReceiveCommand();
         std::optional<Command> TryReceiveCommand();
+
+        void SendAcknowledgment(const Acknowledgment& acknowledgment);
+
     private:
         SocketHandle socket_;
 
