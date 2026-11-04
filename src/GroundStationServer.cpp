@@ -113,7 +113,7 @@ bool GroundStationServer::ReceiveAcknowledgment(int clientSocket, std::uint32_t 
 
     while (bytesReceived < buffer.size()) {
         // poll code
-        auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - Clock::now);
+        auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - Clock::now());
 
         if (remaining.count() <= 0) {
             return false;

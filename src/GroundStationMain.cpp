@@ -167,8 +167,11 @@ bool SendVehicleCommand(
         std::cerr << "Failed to send " << name << std::endl;
         return false;
     }
-
-    std::cout << "\n>>> " << name << " command sent.\n";
+    if (!server.ReceiveAcknowledgment(socket, sequence)) {
+        std::cerr << "Failed to receive acknowledgement.\n";
+        return false;
+    }
+    std::cout << "\n>>> " << name << " command acknowledged (sequence " << sequence << ").\n";
     return true;
 }
 
