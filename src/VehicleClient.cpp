@@ -17,6 +17,8 @@
 #include <utility>
 
 #include "AcknowledgmentSerializer.hpp"
+#include "MessageHeader.hpp"
+#include "MessageHeaderSerializer.hpp"
 
 VehicleClient::VehicleClient() = default;
 
@@ -55,15 +57,50 @@ bool VehicleClient::SendTelemetry(const Telemetry &telemetry) {
 
     std::array<std::uint8_t, 44> bytes = TelemetrySerializer::Serialize(telemetry);
 
+    MessageHeader header {};
+    header.type = MessageType::TELEMETRY;
+    header.payloadLength = 44;
+
+    auto headerBytes = MessageHeaderSerializer::Serialize(header);
+
+    std::size_t bytesSent = 0;
+
+    while (bytesSent < headerBytes.size()) {
+
+        ssize_t headerResults = send(socket_.Get(), headerBytes.data() + bytesSent, headerBytes.size() - bytesSent, 0);
+
+        if (headerResults < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            return false;
+        }
+
+        if (headerResults == 0) {
+            return false;
+        }
+
+        bytesSent += static_cast<std::size_t>(headerResults);
+    }
+
+
     std::size_t total_sent = 0;
 
     while (total_sent < bytes.size()) {
 
         ssize_t results = send(socket_.Get(), bytes.data() + total_sent, bytes.size() - total_sent, 0);
 
-        if (results <= 0) {
+        if (results < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
             return false;
         }
+
+        if (results == 0) {
+            return false;
+        }
+
         total_sent += static_cast<std::size_t>(results);
     }
 
@@ -72,6 +109,29 @@ bool VehicleClient::SendTelemetry(const Telemetry &telemetry) {
 
 void VehicleClient::SendAcknowledgment(const Acknowledgment &acknowledgment) {
     std::array<std::uint8_t, 8> bytes = AcknowledgmentSerializer::Serialize(acknowledgment);
+
+    MessageHeader header {};
+    header.type = MessageType::ACK;
+    header.payloadLength = 8;
+
+    auto headerBytes = MessageHeaderSerializer::Serialize(header);
+    std::size_t headerBytesSent = 0;
+
+    while (headerBytesSent < headerBytes.size()) {
+        ssize_t headerResults = send(socket_.Get(), headerBytes.data() + headerBytesSent, headerBytes.size() - headerBytesSent, 0);
+
+        if (headerResults == 0) {
+            throw std::runtime_error("Failed to send ACK header");
+        }
+        if (headerResults < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            throw std::runtime_error("Failed to send ACK header");
+        }
+
+        headerBytesSent += static_cast<std::size_t>(headerResults);
+    }
 
     std::size_t bytesSent = 0;
 
