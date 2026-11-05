@@ -32,6 +32,9 @@ class VehicleClient {
     private:
         SocketHandle socket_;
 
+        std::array<std::uint8_t, 8>headerBuffer_{};
+        std::size_t headerBytesReceived_ = 0;
+
         std::array<std::uint8_t, 8> commandBuffer_{};
         std::size_t commandBytesReceived_ = 0;
 };

@@ -8,6 +8,8 @@
 #include "Command.hpp"
 #include "CommandSerializer.hpp"
 #include "SocketHandle.hpp"
+#include "MessageHeader.hpp"
+#include "MessageHeaderSerializer.hpp"
 
 #include <sys/socket.h>
 #include <array>
@@ -39,10 +41,18 @@ TEST(VehicleClientTest, CompleteCommandReception) {
     Command original{1, CommandType::START};
     auto bytes = CommandSerializer::Serialize(original);
 
+
+    MessageHeader header{MessageType::COMMAND, 8};
+    auto headerBytes = MessageHeaderSerializer::Serialize(header);
+
+    ASSERT_EQ(send(groundStation.Get(), headerBytes.data(), headerBytes.size(), 0), static_cast<ssize_t>(headerBytes.size()));
+
     ASSERT_EQ(
         send(groundStation.Get(), bytes.data(), bytes.size(), 0),
         static_cast<ssize_t>(bytes.size())
     );
+
+    EXPECT_FALSE(vehicle.TryReceiveCommand().has_value());
 
     std::optional<Command> received = vehicle.TryReceiveCommand();
 
@@ -62,15 +72,32 @@ TEST(VehicleClientTest, PartialCommandReception) {
     Command original{2, CommandType::STOP};
     auto bytes = CommandSerializer::Serialize(original);
 
+    MessageHeader header{MessageType::COMMAND, 8};
+    auto headerBytes = MessageHeaderSerializer::Serialize(header);
+
+    ASSERT_EQ(send(groundStation.Get(), headerBytes.data(), 3, 0), 3);
+
     // Send the first 3 bytes.
-    ASSERT_EQ(
-        send(groundStation.Get(), bytes.data(), 3, 0),
-        3
-    );
+    // ASSERT_EQ(
+    //     send(groundStation.Get(), bytes.data(), 3, 0),
+    //     3
+    // );
 
     std::optional<Command> partial = vehicle.TryReceiveCommand();
 
     EXPECT_FALSE(partial.has_value());
+
+
+    ASSERT_EQ(send(groundStation.Get(), headerBytes.data() + 3, 5, 0), 5);
+
+    EXPECT_FALSE(vehicle.TryReceiveCommand().has_value());
+
+    ASSERT_EQ(
+       send(groundStation.Get(), bytes.data(), 3, 0),
+       3
+    );
+
+    EXPECT_FALSE(vehicle.TryReceiveCommand().has_value());
 
     // Send the remaining 5 bytes.
     ASSERT_EQ(

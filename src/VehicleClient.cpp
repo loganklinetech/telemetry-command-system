@@ -214,6 +214,39 @@ std::optional<Command> VehicleClient::TryReceiveCommand() {
         return std::nullopt;
     }
 
+    if (headerBytesReceived_ < headerBuffer_.size()) {
+
+        ssize_t bytesRead = recv(socket_.Get(), headerBuffer_.data() + headerBytesReceived_, headerBuffer_.size() - headerBytesReceived_, MSG_DONTWAIT);
+
+
+        if (bytesRead > 0) {
+            headerBytesReceived_ += static_cast<std::size_t>(bytesRead);
+
+            if (headerBytesReceived_ == headerBuffer_.size()) {
+
+                MessageHeader header = MessageHeaderSerializer::Deserialize(headerBuffer_);
+
+                if (header.type != MessageType::COMMAND|| header.payloadLength != 8) {
+                    throw std::runtime_error("Invalid command header");
+                }
+            }
+            return std::nullopt;
+        }
+
+        if (bytesRead == 0) {
+            throw std::runtime_error("Ground station disconnected");
+        }
+
+        if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) {
+            return std::nullopt;
+        }
+
+        throw std::runtime_error("Failed to receive command header");
+
+    }
+
+
+
     ssize_t bytesRead = recv(socket_.Get(), commandBuffer_.data() + commandBytesReceived_, commandBuffer_.size() - commandBytesReceived_, MSG_DONTWAIT);
 
     if (bytesRead > 0) {
@@ -222,6 +255,7 @@ std::optional<Command> VehicleClient::TryReceiveCommand() {
         if (commandBytesReceived_ == commandBuffer_.size()) {
             Command command = CommandSerializer::Deserialize(commandBuffer_);
 
+            headerBytesReceived_ = 0;
             commandBytesReceived_ = 0;
 
             return command;

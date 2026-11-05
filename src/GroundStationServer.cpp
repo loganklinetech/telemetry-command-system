@@ -16,6 +16,8 @@
 
 #include "Acknowledgment.hpp"
 #include "AcknowledgmentSerializer.hpp"
+#include "MessageHeader.hpp"
+#include "MessageHeaderSerializer.hpp"
 
 
 GroundStationServer::GroundStationServer() = default;
@@ -77,6 +79,35 @@ bool GroundStationServer::SendCommand(int clientSocket, const Command &command) 
 
 
     std::array<uint8_t, 8> commandBytes = CommandSerializer::Serialize(command);
+
+
+    MessageHeader header{};
+    header.type = MessageType::COMMAND;
+    header.payloadLength = 8;
+
+    auto headerBytes = MessageHeaderSerializer::Serialize(header);
+
+    std::size_t bytesSent = 0;
+
+    while (bytesSent < headerBytes.size()) {
+
+        ssize_t headerResults = send(clientSocket, headerBytes.data() + bytesSent, headerBytes.size() - bytesSent, 0);
+
+        if (headerResults < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            return false;
+        }
+
+        if (headerResults == 0) {
+            return false;
+        }
+
+        bytesSent += static_cast<std::size_t>(headerResults);
+
+    }
+
 
     std::size_t totalCommandSent = 0;
 
