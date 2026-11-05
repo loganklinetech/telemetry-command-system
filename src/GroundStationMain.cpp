@@ -106,6 +106,7 @@
 #include <thread>
 #include <poll.h>
 #include <sys/socket.h>
+#include <algorithm>
 
 #include "GroundStationServer.hpp"
 #include "TelemetrySerializer.hpp"
@@ -114,28 +115,43 @@
 
 // Receive one complete 44-byte telemetry frame.
 // Returns false if the connection closes or an error occurs.
-bool ReceiveTelemetry(int socket) {
-    std::array<std::uint8_t, 44> buffer{};
-    std::size_t bytesReceived = 0;
+bool ReceiveTelemetry(GroundStationServer& server, int socket) {
+    // std::array<std::uint8_t, 44> buffer{};
+    // std::size_t bytesReceived = 0;
+    //
+    // while (bytesReceived < buffer.size()) {
+    //     ssize_t bytesRead = recv(
+    //         socket,
+    //         buffer.data() + bytesReceived,
+    //         buffer.size() - bytesReceived,
+    //         0
+    //     );
+    //
+    //     if (bytesRead > 0) {
+    //         bytesReceived += static_cast<std::size_t>(bytesRead);
+    //     } else if (bytesRead == 0) {
+    //         std::cout << "Vehicle disconnected." << std::endl;
+    //         return false;
+    //     } else if (errno != EINTR) {
+    //         std::cerr << "Telemetry reception failed." << std::endl;
+    //         return false;
+    //     }
+    // }
 
-    while (bytesReceived < buffer.size()) {
-        ssize_t bytesRead = recv(
-            socket,
-            buffer.data() + bytesReceived,
-            buffer.size() - bytesReceived,
-            0
-        );
+    ReceivedMessage message;
 
-        if (bytesRead > 0) {
-            bytesReceived += static_cast<std::size_t>(bytesRead);
-        } else if (bytesRead == 0) {
-            std::cout << "Vehicle disconnected." << std::endl;
-            return false;
-        } else if (errno != EINTR) {
-            std::cerr << "Telemetry reception failed." << std::endl;
-            return false;
-        }
+    if (!server.ReceiveMessage(socket, message, 5000)) {
+        std::cerr << "Telemetry reception failed.\n";
+        return false;
     }
+
+    if (message.type != MessageType::TELEMETRY || message.payload.size() != 44) {
+        std::cerr << "Unexpected message type or payload size.\n";
+        return false;
+    }
+
+    std::array<std::uint8_t, 44> buffer {};
+    std::copy(message.payload.begin(), message.payload.end(), buffer.begin());
 
     Telemetry telemetry = TelemetrySerializer::Deserialize(buffer);
 
@@ -176,9 +192,9 @@ bool SendVehicleCommand(
 }
 
 // Receive a specified number of telemetry frames.
-bool ReceiveFrames(int socket, int count) {
+bool ReceiveFrames(GroundStationServer& server, int socket, int count) {
     for (int i = 0; i < count; ++i) {
-        if (!ReceiveTelemetry(socket)) {
+        if (!ReceiveTelemetry(server, socket)) {
             return false;
         }
     }
@@ -187,14 +203,14 @@ bool ReceiveFrames(int socket, int count) {
 
 // Check that telemetry stops after a STOP command.
 // Allow an already-in-flight frame, then require silence.
-bool VerifyStopped(int socket) {
+bool VerifyStopped(GroundStationServer& server, int socket) {
     using Clock = std::chrono::steady_clock;
 
     // Give the vehicle time to process STOP.
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
 
-    // Drain any telemetry already in transit.
-    // TCP is a byte stream, so read complete 44-byte frames.
+    // Drain any complete framed telemetry messages already in transit.
+    // TCP is a byte stream, so read complete framed messages.
     while (true) {
         pollfd pfd{};
         pfd.fd = socket;
@@ -215,7 +231,7 @@ bool VerifyStopped(int socket) {
 
         if (pfd.revents & POLLIN) {
             std::cout << "Draining in-flight telemetry...\n";
-            if (!ReceiveTelemetry(socket)) return false;
+            if (!ReceiveTelemetry(server, socket)) return false;
         }
     }
 
@@ -280,35 +296,35 @@ int main() {
         server, socket, 1, CommandType::START, "START"
     )) return 1;
 
-    if (!ReceiveFrames(socket, 3)) return 1;
+    if (!ReceiveFrames(server, socket, 3)) return 1;
 
     // Phase 2: STOP
     if (!SendVehicleCommand(
         server, socket, 2, CommandType::STOP, "STOP"
     )) return 1;
 
-    if (!VerifyStopped(socket)) return 1;
+    if (!VerifyStopped(server, socket)) return 1;
 
     // Phase 3: START again
     if (!SendVehicleCommand(
         server, socket, 3, CommandType::START, "START"
     )) return 1;
 
-    if (!ReceiveFrames(socket, 3)) return 1;
+    if (!ReceiveFrames(server, socket, 3)) return 1;
 
     // Phase 4: RESET
     if (!SendVehicleCommand(
         server, socket, 4, CommandType::RESET, "RESET"
     )) return 1;
 
-    if (!VerifyStopped(socket)) return 1;
+    if (!VerifyStopped(server, socket)) return 1;
 
     // Phase 5: START after RESET
     if (!SendVehicleCommand(
         server, socket, 5, CommandType::START, "START"
     )) return 1;
 
-    if (!ReceiveFrames(socket, 3)) return 1;
+    if (!ReceiveFrames(server, socket, 3)) return 1;
 
     std::cout << "\nAll live command phases completed.\n";
 
