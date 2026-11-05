@@ -5,7 +5,8 @@
 
 #include "Acknowledgment.hpp"
 #include "AcknowledgmentSerializer.hpp"
-
+#include "MessageHeader.hpp"
+#include "MessageHeaderSerializer.hpp"
 
 TEST(AcknowledgmentSerializerTest, Roundtrip) {
     Acknowledgment ack;
@@ -44,4 +45,39 @@ TEST(AcknowledgmentSerializerTest, InvalidStatus) {
     bytes[7] = 2;
 
     EXPECT_THROW(AcknowledgmentSerializer::Deserialize(bytes), std::invalid_argument);
+}
+
+TEST(MessageHeaderSerializerTest, RoundTrip) {
+    MessageHeader message;
+
+    message.type = MessageType::ACK;
+    message.payloadLength = 8;
+
+    auto bytes = MessageHeaderSerializer::Serialize(message);
+    auto result = MessageHeaderSerializer::Deserialize(bytes);
+
+    EXPECT_EQ(message.type, result.type);
+    EXPECT_EQ(message.payloadLength, result.payloadLength);
+
+}
+
+TEST(MessageHeaderSerializerTest, InvalidPayloadLength) {
+
+    std::array<uint8_t, 8> bytes{};
+
+    bytes[3] = 1;
+    bytes[7] = 100;
+
+    EXPECT_THROW(MessageHeaderSerializer::Deserialize(bytes), std::invalid_argument);
+
+}
+
+TEST(MessageHeaderSerializerTest, InvalidMessageType) {
+    std::array<uint8_t, 8> bytes{};
+
+    bytes[3] = 99;
+    bytes[7] = 8;
+
+    EXPECT_THROW(MessageHeaderSerializer::Deserialize(bytes), std::invalid_argument);
+
 }

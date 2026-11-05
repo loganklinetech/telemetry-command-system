@@ -85,6 +85,9 @@ add_executable(telemetry_command_system
         include/CommandSerializer.hpp
         src/AcknowledgmentSerializer.cpp
         include/AcknowledgmentSerializer.hpp
+        include/MessageHeader.hpp
+        src/MessageHeaderSerializer.cpp
+        src/MessageHeaderSerializer.hpp
 )
 
 target_include_directories(telemetry_command_system
@@ -121,6 +124,9 @@ add_executable(vehicle_simulator_tests
         src/AcknowledgmentSerializer.cpp
         include/AcknowledgmentSerializer.hpp
         tests/AcknowledgmentSerializerTests.cpp
+        include/MessageHeader.hpp
+        src/MessageHeaderSerializer.cpp
+        src/MessageHeaderSerializer.hpp
 )
 target_include_directories(vehicle_simulator_tests
         PRIVATE
@@ -152,6 +158,9 @@ add_executable(ground_station
         include/CommandSerializer.hpp
         src/AcknowledgmentSerializer.cpp
         include/AcknowledgmentSerializer.hpp
+        include/MessageHeader.hpp
+        src/MessageHeaderSerializer.cpp
+        src/MessageHeaderSerializer.hpp
 )
 
 target_include_directories(ground_station
