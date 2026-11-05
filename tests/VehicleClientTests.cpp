@@ -1,7 +1,3 @@
-//
-// Created by Logan Kline on 10/29/26.
-//
-
 #include <gtest/gtest.h>
 
 #include "VehicleClient.hpp"
@@ -17,7 +13,7 @@
 #include <stdexcept>
 #include <utility>
 
-// Test 1: No command available
+
 TEST(VehicleClientTest, NoCommandAvailable) {
     int fds[2];
     ASSERT_EQ(socketpair(AF_UNIX, SOCK_STREAM, 0, fds), 0);
@@ -30,7 +26,7 @@ TEST(VehicleClientTest, NoCommandAvailable) {
     EXPECT_FALSE(command.has_value());
 }
 
-// Test 2: Complete command reception
+
 TEST(VehicleClientTest, CompleteCommandReception) {
     int fds[2];
     ASSERT_EQ(socketpair(AF_UNIX, SOCK_STREAM, 0, fds), 0);
@@ -61,7 +57,7 @@ TEST(VehicleClientTest, CompleteCommandReception) {
     EXPECT_EQ(received->type, CommandType::START);
 }
 
-// Test 3: Partial command reception
+
 TEST(VehicleClientTest, PartialCommandReception) {
     int fds[2];
     ASSERT_EQ(socketpair(AF_UNIX, SOCK_STREAM, 0, fds), 0);
@@ -76,12 +72,6 @@ TEST(VehicleClientTest, PartialCommandReception) {
     auto headerBytes = MessageHeaderSerializer::Serialize(header);
 
     ASSERT_EQ(send(groundStation.Get(), headerBytes.data(), 3, 0), 3);
-
-    // Send the first 3 bytes.
-    // ASSERT_EQ(
-    //     send(groundStation.Get(), bytes.data(), 3, 0),
-    //     3
-    // );
 
     std::optional<Command> partial = vehicle.TryReceiveCommand();
 
@@ -99,7 +89,6 @@ TEST(VehicleClientTest, PartialCommandReception) {
 
     EXPECT_FALSE(vehicle.TryReceiveCommand().has_value());
 
-    // Send the remaining 5 bytes.
     ASSERT_EQ(
         send(groundStation.Get(), bytes.data() + 3, 5, 0),
         5
@@ -112,14 +101,13 @@ TEST(VehicleClientTest, PartialCommandReception) {
     EXPECT_EQ(received->type, CommandType::STOP);
 }
 
-// Test 4: Ground station disconnection
+
 TEST(VehicleClientTest, GroundStationDisconnection) {
     int fds[2];
     ASSERT_EQ(socketpair(AF_UNIX, SOCK_STREAM, 0, fds), 0);
 
     VehicleClient vehicle{SocketHandle(fds[1])};
 
-    // Close the ground station end.
     {
         SocketHandle groundStation(fds[0]);
     }

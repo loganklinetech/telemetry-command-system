@@ -1,7 +1,3 @@
-//
-// Created by Logan Kline on 10/28/26.
-//
-
 #include "CommandSerializer.hpp"
 #include <stdexcept>
 

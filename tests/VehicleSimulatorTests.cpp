@@ -4,7 +4,6 @@
 #include <gtest/gtest.h>
 #include "Command.hpp"
 
-
 TEST(VehicleSimulatorTest, InitialState) {
     VehicleSimulator vehicle;
     Telemetry testingMeasurement = vehicle.GenerateTelemetry();

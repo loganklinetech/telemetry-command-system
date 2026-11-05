@@ -1,6 +1,3 @@
-//
-// Created by Logan Kline on 10/21/26.
-//
 #pragma once
 #include <SocketHandle.hpp>
 #include <Command.hpp>

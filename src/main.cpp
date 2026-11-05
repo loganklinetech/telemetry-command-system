@@ -13,61 +13,6 @@
 void SimulateTelemetryGeneration(int iterations, double delta_time);
 void PrintTelemetry(const Telemetry& measurement);
 
-// int main() {
-//     VehicleClient vehicle;
-//     VehicleSimulator vehicleSimulator;
-//     std::cout << "Attempting vehicle connection..." << std::endl;
-//     if (vehicle.Connect()) {
-//         std::optional<Command> command = vehicle.ReceiveCommand();
-//
-//
-//
-//         if (!command.has_value()) {
-//             std::cerr << "Failed to receive command" << std::endl;
-//             return 1;
-//         }
-//
-//         vehicleSimulator.ProcessCommand(*command);
-//
-//
-//         std::cout << "Received command:" << std::endl;
-//         std::cout << "Sequence Number:" << command-> sequence_number << std::endl;
-//
-//         switch (command->type) {
-//             case CommandType::START:
-//                 std::cout << "Command Type: START" << std::endl;
-//                 break;
-//             case CommandType::STOP:
-//                 std::cout << "Command Type: STOP" << std::endl;
-//                 break;
-//             case CommandType::RESET:
-//                 std::cout << "Command Type: RESET" << std::endl;
-//                 break;
-//         }
-//
-//     if (vehicleSimulator.isRunning()) {
-//         for (int i = 0; i < 5; i++) {
-//             vehicleSimulator.Update(5);
-//
-//             Telemetry telemetry = vehicleSimulator.GenerateTelemetry();
-//
-//             if (!vehicle.SendTelemetry(telemetry)) {
-//                 std::cerr << "Failed to send telemetry" << std::endl;
-//                 return 1;
-//             }
-//         }
-//     } else {
-//             std::cout << "Vehicle is stopped. no telemtery transmitted." << std::endl;
-//         }
-//     } else {
-//         std::cerr << "Vehicle connection failed." << std::endl;
-//         return 1;
-//     }
-//
-//
-//
-//     return 0;
-// }
 int main() {
     VehicleClient vehicle;
     VehicleSimulator vehicleSimulator;
@@ -89,7 +34,6 @@ int main() {
     try {
         while (true) {
 
-            // Check for incoming commands without blocking.
             std::optional<Command> command =
                 vehicle.TryReceiveCommand();
 
@@ -122,7 +66,6 @@ int main() {
                 vehicle.SendAcknowledgment(acknowledgment);
             }
 
-            // Generate telemetry only while running.
             if (vehicleSimulator.isRunning() &&
                 Clock::now() >= nextTelemetryTime) {
 
@@ -140,7 +83,6 @@ int main() {
                 nextTelemetryTime += telemetryInterval;
             }
 
-            // Avoid consuming CPU continuously.
             std::this_thread::sleep_for(
                 std::chrono::milliseconds(10)
             );

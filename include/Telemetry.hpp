@@ -1,9 +1,6 @@
-//
-// Created by Logan Kline on 10/9/26.
-//
-
 #ifndef TELEMETRY_COMMAND_SYSTEM_TELEMETRY_HPP
 #define TELEMETRY_COMMAND_SYSTEM_TELEMETRY_HPP
+
 #include <cstdint>
 
 struct Telemetry {
@@ -14,6 +11,5 @@ struct Telemetry {
     double battery{0.0};
     double temperature{0.0};
 };
-
 
 #endif //TELEMETRY_COMMAND_SYSTEM_TELEMETRY_HPP

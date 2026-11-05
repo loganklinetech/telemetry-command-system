@@ -1,6 +1,3 @@
-//
-// Created by Logan Kline on 11/3/26.
-//
 #include <gtest/gtest.h>
 
 #include "Acknowledgment.hpp"
@@ -58,7 +55,6 @@ TEST(MessageHeaderSerializerTest, RoundTrip) {
 
     EXPECT_EQ(message.type, result.type);
     EXPECT_EQ(message.payloadLength, result.payloadLength);
-
 }
 
 TEST(MessageHeaderSerializerTest, InvalidPayloadLength) {
@@ -69,7 +65,6 @@ TEST(MessageHeaderSerializerTest, InvalidPayloadLength) {
     bytes[7] = 100;
 
     EXPECT_THROW(MessageHeaderSerializer::Deserialize(bytes), std::invalid_argument);
-
 }
 
 TEST(MessageHeaderSerializerTest, InvalidMessageType) {
@@ -79,5 +74,4 @@ TEST(MessageHeaderSerializerTest, InvalidMessageType) {
     bytes[7] = 8;
 
     EXPECT_THROW(MessageHeaderSerializer::Deserialize(bytes), std::invalid_argument);
-
 }

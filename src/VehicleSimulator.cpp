@@ -1,9 +1,4 @@
-//
-// Created by Logan Kline on 10/9/26.
-//
-
 #include "VehicleSimulator.hpp"
-
 #include <cmath>
 #include <stdexcept>
 #include <algorithm>

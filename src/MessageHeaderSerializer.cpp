@@ -1,7 +1,3 @@
-//
-// Created by Logan Kline on 11/5/26.
-//
-
 #include "MessageHeaderSerializer.hpp"
 #include <array>
 #include <stdexcept>
@@ -62,5 +58,4 @@ MessageHeader MessageHeaderSerializer::Deserialize(const std::array<std::uint8_t
     }
 
     return headerObject;
-
 }

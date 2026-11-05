@@ -1,7 +1,3 @@
-//
-// Created by Logan Kline on 10/21/26.
-//
-
 #include <gtest/gtest.h>
 #include "Telemetry.hpp"
 #include "TelemetrySerializer.hpp"
@@ -40,7 +36,7 @@ TEST(TelemetrySerializerTest, SequenceNumberBigEndian) {
     EXPECT_EQ(bytes[3], 4);
 }
 
-TEST(TelemetrySerializerTest, TimstampBigEndian) {
+TEST(TelemetrySerializerTest, TimestampBigEndian) {
     Telemetry original {};
     original.timestamp = 1.0;
 
@@ -56,7 +52,7 @@ TEST(TelemetrySerializerTest, TimstampBigEndian) {
 
 }
 
-TEST(TelemetrySerializerTest, NegavitveDoubleBigEndian) {
+TEST(TelemetrySerializerTest, NegativeDoubleBigEndian) {
     Telemetry original {};
     original.temperature = -1.0;
 
@@ -156,7 +152,7 @@ TEST(TelemetrySerializerTest, MaximumSequenceNumber) {
     EXPECT_EQ(deserialized.sequence_number, original.sequence_number);
 }
 
-TEST(TelemetrySerializerest, ZeroValueTelemetry) {
+TEST(TelemetrySerializerTest, ZeroValueTelemetry) {
     Telemetry original {};
 
     auto bytes = TelemetrySerializer::Serialize(original);

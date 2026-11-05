@@ -1,20 +1,12 @@
-//
-// Created by Logan Kline on 10/21/26.
-//
-
-#include "../include/GroundStationServer.hpp"
+#include "GroundStationServer.hpp"
 #include <iostream>
 #include <functional>
-
-
-#include <GroundStationServer.hpp>
 #include <CommandSerializer.hpp>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <cerrno>
 #include <poll.h>
 #include <algorithm>
-
 #include "Acknowledgment.hpp"
 #include "AcknowledgmentSerializer.hpp"
 #include "MessageHeader.hpp"
@@ -137,8 +129,6 @@ bool GroundStationServer::SendCommand(int clientSocket, const Command &command) 
 }
 
 bool GroundStationServer::ReceiveAcknowledgment(int clientSocket, std::uint32_t expectedSequence) {
-    // std::array<std::uint8_t, 8> buffer {};
-    // std::size_t bytesReceived = 0;
 
     using Clock = std::chrono::steady_clock;
     auto deadline = Clock::now() + std::chrono::seconds(2);
@@ -176,86 +166,6 @@ bool GroundStationServer::ReceiveAcknowledgment(int clientSocket, std::uint32_t 
 
     return false;
 
-
-
-
-    /* COMMENTED OUT TO PRESERVE OLD SOLUTION
-
-    while (bytesReceived < buffer.size()) {
-        // poll code
-        auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - Clock::now());
-
-        if (remaining.count() <= 0) {
-            return false;
-        }
-
-        pollfd pfd {};
-        pfd.fd = clientSocket;
-        pfd.events = POLLIN;
-
-        int result = poll(&pfd, 1, static_cast<int>(remaining.count()));
-
-        if (result == 0) {
-            return false;
-        }
-        if (result < 0) {
-            if (errno == EINTR) {
-                continue;
-            }
-            return false;
-        }
-        if (pfd.revents & (POLLERR | POLLNVAL)) {
-            return false;
-        }
-
-        if (!(pfd.revents & POLLIN)) {
-            return false;
-        }
-
-        // byte code
-
-        ssize_t bytes = recv(clientSocket, buffer.data() + bytesReceived, buffer.size() - bytesReceived, MSG_DONTWAIT);
-
-        // if (bytes == -1) {
-        //     if (errno == EINTR) {
-        //         continue;
-        //     }
-        //     return false;
-        // } else if (bytes == 0) {
-        //     return false;
-        // } else {
-        //     bytesReceived += static_cast<std::size_t>(bytes);
-        // }
-        if (bytes < 0) {
-            if (errno == EINTR ||
-                errno == EAGAIN ||
-                errno == EWOULDBLOCK) {
-                continue;
-            }
-            return false;
-        } if (bytes == 0) {
-            return false;
-        }
-        bytesReceived += static_cast<std::size_t>(bytes);
-
-    }
-
-    try {
-        Acknowledgment acknowledgment = AcknowledgmentSerializer::Deserialize(buffer);
-
-        return acknowledgment.sequence_number == expectedSequence   &&  acknowledgment.status == AcknowledgmentStatus::SUCCESS;
-    } catch (const std::invalid_argument&) {
-        return false;
-    }
-
-    // Acknowledgment acknowledgment = AcknowledgmentSerializer::Deserialize(buffer);
-    //
-    // if (acknowledgment.sequence_number == expectedSequence   &&  acknowledgment.status == AcknowledgmentStatus::SUCCESS) {
-    //     return true;
-    // } else {
-    //     return false;
-    // }
-    */
 }
 
 bool GroundStationServer::ReceiveMessage(int clientSocket, ReceivedMessage &message, int timeoutMs) {

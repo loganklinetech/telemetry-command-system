@@ -1,7 +1,3 @@
-//
-// Created by Logan Kline on 10/10/26.
-//
-
 #include "../include/TelemetrySerializer.hpp"
 #include <array>
 #include <bit>

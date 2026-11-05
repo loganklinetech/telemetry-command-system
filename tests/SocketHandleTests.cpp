@@ -1,6 +1,3 @@
-//
-// Created by Logan Kline on 10/21/26.
-//
 #include "SocketHandle.hpp"
 #include <gtest/gtest.h>
 #include <sys/fcntl.h>

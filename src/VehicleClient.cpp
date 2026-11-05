@@ -1,12 +1,6 @@
-//
-// Created by Logan Kline on 10/24/26.
-//
-
 #include "VehicleClient.hpp"
-
 #include <algorithm>
 #include <iostream>
-#include <ostream>
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <TelemetrySerializer.hpp>
@@ -75,14 +69,11 @@ bool VehicleClient::SendTelemetry(const Telemetry &telemetry) {
             }
             return false;
         }
-
         if (headerResults == 0) {
             return false;
         }
-
         bytesSent += static_cast<std::size_t>(headerResults);
     }
-
 
     std::size_t total_sent = 0;
 
@@ -96,14 +87,11 @@ bool VehicleClient::SendTelemetry(const Telemetry &telemetry) {
             }
             return false;
         }
-
         if (results == 0) {
             return false;
         }
-
         total_sent += static_cast<std::size_t>(results);
     }
-
     return true;
 }
 
@@ -149,7 +137,6 @@ void VehicleClient::SendAcknowledgment(const Acknowledgment &acknowledgment) {
             bytesSent += static_cast<std::size_t>(results);
         }
     }
-
 }
 
 std::optional<Command> VehicleClient::ReceiveCommand() {
@@ -157,8 +144,6 @@ std::optional<Command> VehicleClient::ReceiveCommand() {
     if (!socket_.IsValid()) {
         return std::nullopt;
     }
-
-
         std::array<uint8_t, 8> buffer{};
 
         size_t bytesReceived = 0;
@@ -180,8 +165,6 @@ std::optional<Command> VehicleClient::ReceiveCommand() {
 
         Command command = CommandSerializer::Deserialize(buffer);
         return command;
-
-
 }
 
 std::optional<Command> VehicleClient::TryReceiveCommand() {
@@ -218,7 +201,6 @@ std::optional<Command> VehicleClient::TryReceiveCommand() {
 
         ssize_t bytesRead = recv(socket_.Get(), headerBuffer_.data() + headerBytesReceived_, headerBuffer_.size() - headerBytesReceived_, MSG_DONTWAIT);
 
-
         if (bytesRead > 0) {
             headerBytesReceived_ += static_cast<std::size_t>(bytesRead);
 
@@ -242,10 +224,7 @@ std::optional<Command> VehicleClient::TryReceiveCommand() {
         }
 
         throw std::runtime_error("Failed to receive command header");
-
     }
-
-
 
     ssize_t bytesRead = recv(socket_.Get(), commandBuffer_.data() + commandBytesReceived_, commandBuffer_.size() - commandBytesReceived_, MSG_DONTWAIT);
 

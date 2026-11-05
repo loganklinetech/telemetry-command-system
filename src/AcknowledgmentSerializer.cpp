@@ -1,7 +1,3 @@
-//
-// Created by Logan Kline on 11/3/26.
-//
-
 #include "AcknowledgmentSerializer.hpp"
 #include <stdexcept>
 
